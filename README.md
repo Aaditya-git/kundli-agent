@@ -9,5 +9,5 @@ Status: early development. See `docs/` for the design.
 ## Run the tests
 
 ```
-python -m unittest discover -s tests
+python -m unittest discover -s tests -t .
 ```
