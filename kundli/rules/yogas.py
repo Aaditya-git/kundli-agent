@@ -143,14 +143,17 @@ def _raja_yogas(chart) -> list[Fact]:
             if not how:
                 continue
             seen.add(frozenset((a, b)))
-            tainted = [g for g in (a, b) if any(h in DUSTHANA for h in houses_ruled(g, lr))]
-            ka = [h for h in houses_ruled(a, lr) if h in KENDRA]
-            tb = [h for h in houses_ruled(b, lr) if h in TRIKONA]
+            # The lagna lord counts as auspicious even when it also rules a dusthana.
+            lagna_lord = lord_of_house(1, lr)
+            tainted = [g for g in (a, b) if g != lagna_lord
+                       and any(h in DUSTHANA for h in houses_ruled(g, lr))]
+            ka = ", ".join(str(h) for h in houses_ruled(a, lr) if h in KENDRA)
+            tb = ", ".join(str(h) for h in houses_ruled(b, lr) if h in TRIKONA)
             note = (f" {', '.join(tainted)} also rule{'s' if len(tainted) == 1 else ''} a "
                     f"dusthana, which mixes the result." if tainted else "")
             out.append(Fact(
                 f"yoga.raja.{a}.{b}", "raja_yoga", "राजयोग",
-                f"{a} (lord of kendra {ka}) and {b} (lord of trikona {tb}) are joined by "
+                f"{a} (lord of kendra house {ka}) and {b} (lord of trikona house {tb}) are joined by "
                 f"{how}, forming a Raja yoga.{note}",
                 "A Raja yoga from kendra and trikona lords gives rise in status, authority "
                 "and success, especially in the dashas of the grahas forming it.",

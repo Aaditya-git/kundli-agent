@@ -44,7 +44,7 @@ def evaluate(chart, at_jd_ut: float | None = None) -> list[Fact]:
     facts += dignity.evaluate(chart)
     facts += houses.evaluate(chart)
     facts += yogas.evaluate(chart)
-    facts += dasha_rules.evaluate(chart, at_jd_ut)
     if at_jd_ut is not None:
+        facts += dasha_rules.evaluate(chart, at_jd_ut)
         facts += gochar.evaluate(chart, at_jd_ut)
     return facts
