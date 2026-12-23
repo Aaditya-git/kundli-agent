@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "kundli"
+version = "0.1.0"
+description = "Vedic birth chart (kundli) engine and shastra-faithful reading agent"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+kundli = "kundli.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["kundli*"]
+
+[tool.setuptools.package-data]
+kundli = ["data/*"]
