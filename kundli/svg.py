@@ -180,7 +180,9 @@ def _table(chart: Chart, lang: str, deva: bool, x: float, y: float) -> str:
         colour = VAKRI if vakri else INK
         for (cx, _), cell in zip(cols, cells):
             out.append(_text(cx, ty, cell, size=13, fill=colour, anchor="start"))
-    place = chart.place.label.split(",")[0]
+    # Prefer a Devanagari spelling of the place when the gazetteer has one.
+    deva_names = sorted(chart.place.devanagari, key=len)
+    place = deva_names[0] if deva_names else chart.place.name
     when = labels.digits(f"{chart.birth_date.strftime('%d-%m-%Y')} "
                          f"{chart.birth_time.strftime('%H:%M')}", deva)
     out.append(_text(0, 46 + len(rows) * 26 + 14, f"{labels.word('birth', lang)}: {when}, {place}",

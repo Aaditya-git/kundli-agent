@@ -15,6 +15,7 @@ from datetime import date, datetime, time, timezone
 from . import places
 from .chart import RASHIS, Chart, build_chart
 from .grahas import GRAHAS
+from .png import svg_to_png
 from .svg import chart_svg
 from .timescale import jd_from_utc
 
@@ -77,6 +78,7 @@ def main(argv: list[str] | None = None) -> int:
     c.add_argument("--node", choices=("mean", "true"), default="mean", help="Rahu/Ketu node")
     c.add_argument("--json", action="store_true", help="print the full chart as JSON")
     c.add_argument("--svg", metavar="FILE", help="also write the kundli image as SVG")
+    c.add_argument("--png", metavar="FILE", help="also write the kundli image as PNG")
     c.add_argument("--lang", choices=("hi", "mr"), default="hi", help="label language")
 
     p = sub.add_parser("place", help="look up a birth place")
@@ -102,6 +104,13 @@ def main(argv: list[str] | None = None) -> int:
         with open(args.svg, "w", encoding="utf-8") as f:
             f.write(chart_svg(chart, lang=args.lang))
         print(f"Kundli image written to {args.svg}", file=sys.stderr)
+    if args.png:
+        try:
+            svg_to_png(chart_svg(chart, lang=args.lang), args.png)
+        except RuntimeError as err:
+            print(f"Could not write PNG: {err}", file=sys.stderr)
+            return 3
+        print(f"Kundli image written to {args.png}", file=sys.stderr)
     return 0
 
 
