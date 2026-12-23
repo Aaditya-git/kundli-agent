@@ -42,7 +42,8 @@ def _size(svg: str) -> tuple[int, int]:
 
 def svg_to_png(svg: str, out: str | Path, scale: float = 2.0) -> Path:
     """Render SVG text to a PNG file. Scale 2 gives a sharp image on phones."""
-    out = Path(out).resolve()
+    out = Path(out).expanduser().resolve()
+    out.parent.mkdir(parents=True, exist_ok=True)
     w, h = _size(svg)
     with tempfile.TemporaryDirectory() as tmp:
         src = Path(tmp) / "kundli.svg"

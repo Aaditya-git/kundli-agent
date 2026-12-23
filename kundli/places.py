@@ -118,13 +118,13 @@ def _folded(text: str) -> str:
 
 
 def lookup(query: str, limit: int = 10) -> Lookup:
-    """Find a birth place. Text after a comma narrows by district or state.
+    """Find a birth place. Each part after a comma narrows by district or
+    state, so a full label like "Aurangabad, Aurangabad, Maharashtra" works.
 
     Matches are tiered: same spelling first, then same sound (skeleton),
     then close misspellings; within a tier, larger places come first.
     """
-    name, _, region = query.partition(",")
-    name, region = name.strip(), region.strip()
+    name, *regions = [part.strip() for part in query.split(",")]
     index = _index()
     key = skeleton(name)
 
@@ -145,7 +145,9 @@ def lookup(query: str, limit: int = 10) -> Lookup:
                 tiers.setdefault(i, 2)
 
     places = [(t, index.place(i)) for i, t in tiers.items()]
-    if region:
+    for region in regions:
+        if not region:
+            continue
         narrowed = [(t, p) for t, p in places if _region_matches(p, region)]
         places = narrowed or places
     places.sort(key=lambda tp: (tp[0], -tp[1].population))

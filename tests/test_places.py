@@ -67,6 +67,14 @@ class LookupTest(unittest.TestCase):
         r = places.lookup("Aurangabad, Maharashtra")
         self.assertEqual(r.best.state, "Maharashtra")
 
+    def test_full_label_resolves(self):
+        # The label printed for a match must find that same match again.
+        for label in ("Aurangabad, Aurangabad, Maharashtra", "Aurangābād, Aurangābād, Bihar"):
+            with self.subTest(label=label):
+                r = places.lookup(label)
+                self.assertFalse(r.ambiguous)
+                self.assertEqual(r.best.label, label)
+
     def test_village(self):
         r = places.lookup("Bhilegaon")
         self.assertEqual(r.best.district, "Bid")
