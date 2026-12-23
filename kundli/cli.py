@@ -17,6 +17,8 @@ from . import places
 from .chart import RASHIS, Chart, build_chart
 from .grahas import GRAHAS
 from .png import svg_to_png
+from .reading import build_reading, parse_at
+from .rules.tables import TOPICS
 from .svg import chart_svg
 from .timescale import jd_from_utc
 
@@ -82,8 +84,19 @@ def main(argv: list[str] | None = None) -> int:
     c.add_argument("--png", metavar="FILE", help="also write the kundli image as PNG")
     c.add_argument("--lang", choices=("hi", "mr"), default="hi", help="label language")
 
+    r = sub.add_parser("reading", help="chart plus matched rules as JSON, for the AI layer")
+    r.add_argument("--date", required=True, help="birth date, YYYY-MM-DD")
+    r.add_argument("--time", required=True, help="birth time, HH:MM (24-hour, local)")
+    r.add_argument("--place", required=True, help="birth place")
+    r.add_argument("--at", help="moment asked about, YYYY-MM-DD or 'YYYY-MM-DD HH:MM' (default now)")
+    r.add_argument("--topic", choices=sorted(TOPICS), help="focus the facts on one topic")
+    r.add_argument("--node", choices=("mean", "true"), default="mean")
+    r.add_argument("--png", metavar="FILE", help="also write the kundli image as PNG")
+    r.add_argument("--lang", choices=("hi", "mr"), default="hi")
+
     p = sub.add_parser("place", help="look up a birth place")
     p.add_argument("query")
+    p.add_argument("--json", action="store_true", help="matches as JSON")
 
     if not (sys.argv[1:] if argv is None else argv):
         from .wizard import main as wizard_main
@@ -92,8 +105,17 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     if args.command == "place":
         found = places.lookup(args.query)
-        for pl in found.matches:
-            print(f"{pl.label}  ({pl.latitude:.4f}, {pl.longitude:.4f}, pop {pl.population})")
+        if args.json:
+            print(json.dumps({
+                "query": args.query, "found": found.found, "ambiguous": found.ambiguous,
+                "matches": [{"label": pl.label, "name": pl.name, "district": pl.district,
+                             "state": pl.state, "latitude": pl.latitude,
+                             "longitude": pl.longitude, "population": pl.population,
+                             "devanagari": list(pl.devanagari)} for pl in found.matches],
+            }, ensure_ascii=False, indent=2))
+        else:
+            for pl in found.matches:
+                print(f"{pl.label}  ({pl.latitude:.4f}, {pl.longitude:.4f}, pop {pl.population})")
         return 0 if found.found else 1
 
     place = _resolve(args.place)
@@ -101,6 +123,15 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     chart = build_chart(date.fromisoformat(args.date), time.fromisoformat(args.time),
                         place, node=args.node)
+    if args.command == "reading":
+        out = build_reading(chart, parse_at(args.at, place.tz), args.topic)
+        if args.png:
+            try:
+                out["image"] = str(svg_to_png(chart_svg(chart, lang=args.lang), args.png))
+            except RuntimeError as err:
+                out["image_error"] = str(err)
+        print(json.dumps(out, ensure_ascii=False, indent=2))
+        return 0
     if args.json:
         print(json.dumps(chart.to_dict(), ensure_ascii=False, indent=2))
     else:
