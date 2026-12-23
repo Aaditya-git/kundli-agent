@@ -10,8 +10,19 @@ Status: the chart engine works. Rule checker and AI layer are next. See
 ## Use it
 
 ```
-python -m kundli chart --date 1947-08-15 --time 00:00 --place "New Delhi"
-python -m kundli chart --date 1995-08-15 --time 06:30 --place "पुणे" --json
+python -m kundli
+```
+
+It asks, in Hindi or Marathi, for name, birth date, time and place, one at a
+time. Answers can be typed the everyday way ("15 ऑगस्ट 1995", "सकाळी 6:30",
+"शाम 7 बजे"). If a time could be morning or evening it asks which, if a place
+name is shared it shows a list, and it confirms before building the kundli.
+It then prints the chart and saves the kundli image.
+
+For scripts and the AI layer there is also a direct form:
+
+```
+python -m kundli chart --date 1947-08-15 --time 00:00 --place "New Delhi" --json
 python -m kundli place "Aurangabad"
 ```
 

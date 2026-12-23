@@ -1,5 +1,6 @@
-"""Command line: `kundli chart` and `kundli place`.
+"""Command line.
 
+    kundli                      ask for birth details, then show the kundli
     kundli chart --date 1995-08-15 --time 06:30 --place "Pune"
     kundli chart --date 1995-08-15 --time 06:30 --place "पुणे" --json
     kundli place "Aurangabad"
@@ -84,6 +85,10 @@ def main(argv: list[str] | None = None) -> int:
     p = sub.add_parser("place", help="look up a birth place")
     p.add_argument("query")
 
+    if not (sys.argv[1:] if argv is None else argv):
+        from .wizard import main as wizard_main
+
+        return wizard_main()
     args = parser.parse_args(argv)
     if args.command == "place":
         found = places.lookup(args.query)
