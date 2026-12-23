@@ -110,7 +110,8 @@ class Chart:
 
 
 def _dms(deg: float) -> str:
-    total = round(deg * 3600)
+    # Truncate, never round: 29 deg 59' 59.9" must not print as 30 deg.
+    total = int(deg * 3600)
     d, rem = divmod(total, 3600)
     m, s = divmod(rem, 60)
     return f"{d}°{m:02d}'{s:02d}\""
